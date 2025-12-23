@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ECO ENERGY COASTAL HARVESTER (EECH) | PINUS 3.0</title>
+  <meta name="description"
+    content="Interactive thermoelectric coastal energy harvester simulator - PINUS Competition by Zahy & Ilham">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+
+<body>
+  <!-- Animated Background -->
+  <div id="background-container">
+    <div class="sky-gradient"></div>
+    <div class="sun"></div>
+    <div class="clouds">
+      <div class="cloud cloud-1"></div>
+      <div class="cloud cloud-2"></div>
+      <div class="cloud cloud-3"></div>
+    </div>
+    <svg class="ocean-waves" viewBox="0 0 1440 320" preserveAspectRatio="none">
+      <path class="wave wave-1" d="M0,160 C360,240 720,80 1080,160 C1260,200 1380,180 1440,160 L1440,320 L0,320 Z">
+      </path>
+      <path class="wave wave-2" d="M0,192 C360,272 720,112 1080,192 C1260,232 1380,212 1440,192 L1440,320 L0,320 Z">
+      </path>
+      <path class="wave wave-3" d="M0,224 C360,304 720,144 1080,224 C1260,264 1380,244 1440,224 L1440,320 L0,320 Z">
+      </path>
+    </svg>
+    <div class="sand-layer"></div>
+    <div class="foam-particles" id="foam-particles"></div>
+  </div>
+
+  <!-- Main App Container -->
+  <div id="app">
+    <!-- Header -->
+    <header class="glass-header">
+      <div class="header-content">
+        <div class="logo">
+          <div class="logo-icon">⚡</div>
+          <div class="logo-text">
+            <h1>EECH</h1>
+            <span>Eco Energy Coastal Harvester</span>
+          </div>
+        </div>
+        <!-- PINUS 3.0 Center Title -->
+        <div class="header-center">
+          <span class="pinus-title">PINUS 3.0</span>
+        </div>
+        <nav class="nav-actions">
+          <button id="btn-mode-toggle" class="glass-btn">
+            <span class="mode-icon">📚</span>
+            <span class="mode-text">Learning Mode</span>
+          </button>
+          <button id="btn-fullscreen" class="glass-btn icon-only">
+            <span>⛶</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Left Panel: Controls -->
+      <aside class="panel glass-card control-panel">
+        <div class="panel-header">
+          <h2>🎛️ Parameter Kontrol</h2>
+        </div>
+        <div class="panel-body">
+          <!-- Temperature Controls -->
+          <div class="control-section">
+            <h3>🌡️ Suhu</h3>
+            <div class="slider-group">
+              <label>
+                <span>Suhu Plate (T<sub>hot</sub>)</span>
+                <span class="value" id="val-t-plate">45°C</span>
+              </label>
+              <input type="range" id="slider-t-plate" min="20" max="80" value="45" step="1">
+              <div class="slider-labels"><span>20°C</span><span>80°C</span></div>
+            </div>
+            <div class="slider-group">
+              <label>
+                <span>Suhu Udara (T<sub>cold</sub>)</span>
+                <span class="value" id="val-t-air">25°C</span>
+              </label>
+              <input type="range" id="slider-t-air" min="5" max="35" value="25" step="1">
+              <div class="slider-labels"><span>5°C</span><span>35°C</span></div>
+            </div>
+          </div>
+
+          <!-- Electrical Controls -->
+          <div class="control-section">
+            <h3>⚡ Elektrik</h3>
+            <div class="slider-group">
+              <label>
+                <span>Koefisien Seebeck (S)</span>
+                <span class="value" id="val-seebeck">0.002 V/K</span>
+              </label>
+              <input type="range" id="slider-seebeck" min="0.0005" max="0.005" value="0.002" step="0.0001">
+            </div>
+            <div class="slider-group">
+              <label>
+                <span>Resistansi Internal (R<sub>int</sub>)</span>
+                <span class="value" id="val-r-int">2 Ω</span>
+              </label>
+              <input type="range" id="slider-r-int" min="0.5" max="10" value="2" step="0.1">
+            </div>
+            <div class="slider-group">
+              <label>
+                <span>Resistansi Beban (R<sub>load</sub>)</span>
+                <span class="value" id="val-r-load">2 Ω</span>
+              </label>
+              <input type="range" id="slider-r-load" min="0.5" max="20" value="2" step="0.1">
+            </div>
+          </div>
+
+          <!-- Presets -->
+          <div class="control-section">
+            <h3>📋 Preset Skenario</h3>
+            <div class="preset-buttons">
+              <button class="preset-btn active" data-preset="tropical">🏖️ Pantai Tropis</button>
+              <button class="preset-btn" data-preset="windy">💨 Malam Berangin</button>
+              <button class="preset-btn" data-preset="optimistic">🔬 Lab Optimis</button>
+            </div>
+          </div>
+
+          <!-- Simulation Controls -->
+          <div class="control-section">
+            <h3>▶️ Simulasi</h3>
+            <div class="sim-buttons">
+              <button id="btn-run" class="action-btn primary">▶ Run 24h</button>
+              <button id="btn-reset" class="action-btn">↺ Reset</button>
+              <button id="btn-export" class="action-btn">📥 Export CSV</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center: Visualization -->
+      <section class="visualization-area">
+        <!-- View Tabs -->
+        <div class="view-tabs glass-card">
+          <button class="tab-btn active" data-view="2d">📊 2D Cross-Section</button>
+          <button class="tab-btn" data-view="3d">📦 3D Interactive</button>
+          <button class="tab-btn" data-view="chart">📈 Grafik Simulasi</button>
+        </div>
+
+        <!-- 2D View -->
+        <div id="view-2d" class="view-container glass-card active">
+          <div class="view-header">
+            <h3>Cross-Section Thermoelectric Cube</h3>
+            <div class="view-controls">
+              <button id="btn-2d-labels" class="glass-btn small">🏷️ Labels</button>
+              <button id="btn-2d-fullscreen" class="glass-btn small">⛶ Fullscreen</button>
+            </div>
+          </div>
+          <div class="view-content view-content-tall">
+            <svg id="svg-2d" viewBox="0 0 500 550" class="device-2d"></svg>
+          </div>
+        </div>
+
+        <!-- 3D View -->
+        <div id="view-3d" class="view-container glass-card">
+          <div class="view-header">
+            <h3>3D Interactive Model</h3>
+            <div class="view-controls">
+              <button id="btn-3d-labels" class="glass-btn small">🏷️ Labels</button>
+              <button id="btn-3d-env" class="glass-btn small">🌴 Environment</button>
+              <button id="btn-rotate" class="glass-btn small">🔄 Rotate</button>
+              <button id="btn-3d-fullscreen" class="glass-btn small">⛶ Fullscreen</button>
+            </div>
+          </div>
+          <div class="view-content">
+            <canvas id="canvas-3d"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart View -->
+        <div id="view-chart" class="view-container glass-card">
+          <div class="view-header">
+            <h3>Grafik Simulasi 24 Jam</h3>
+            <div class="view-controls">
+              <button id="btn-chart-fullscreen" class="glass-btn small">⛶ Fullscreen</button>
+            </div>
+          </div>
+          <div class="view-content">
+            <canvas id="chart-canvas"></canvas>
+            <div id="chart-placeholder" class="chart-placeholder">
+              <p>📊 Jalankan simulasi 24 jam untuk melihat grafik</p>
+              <p class="hint">Klik "Run 24h" di panel kontrol</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Physics Info (Learning Mode) -->
+        <div class="physics-info glass-card" id="physics-info">
+          <div class="info-header">
+            <span>📖 Prinsip Fisika: Efek Seebeck</span>
+            <button class="close-btn" id="btn-close-info">×</button>
+          </div>
+          <div class="info-content">
+            <p>Perbedaan suhu (ΔT) antara sisi panas dan dingin menghasilkan tegangan listrik melalui <strong>Efek
+                Seebeck</strong>.</p>
+            <div class="formula">V = S × ΔT</div>
+            <p>Daya maksimum dicapai ketika R<sub>load</sub> = R<sub>internal</sub></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Results -->
+      <aside class="panel glass-card results-panel">
+        <div class="panel-header">
+          <h2>📊 Hasil Real-time</h2>
+        </div>
+        <div class="panel-body">
+          <!-- Live Metrics -->
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-icon">🌡️</div>
+              <div class="metric-value" id="metric-delta-t">20 K</div>
+              <div class="metric-label">ΔT (Delta Suhu)</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-icon">⚡</div>
+              <div class="metric-value" id="metric-voltage">40 mV</div>
+              <div class="metric-label">Tegangan</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-icon">🔌</div>
+              <div class="metric-value" id="metric-current">10 mA</div>
+              <div class="metric-label">Arus</div>
+            </div>
+            <div class="metric-card highlight">
+              <div class="metric-icon">💡</div>
+              <div class="metric-value" id="metric-power">100 µW</div>
+              <div class="metric-label">Daya Output</div>
+            </div>
+          </div>
+
+          <!-- Efficiency Gauge -->
+          <div class="gauge-container">
+            <h3>⚙️ Efisiensi Transfer Daya</h3>
+            <div class="efficiency-bar">
+              <div class="efficiency-fill" id="efficiency-fill" style="width: 50%"></div>
+              <span class="efficiency-value" id="efficiency-value">50%</span>
+            </div>
+            <p class="efficiency-hint">Optimal: R<sub>load</sub> = R<sub>int</sub></p>
+          </div>
+
+          <!-- Battery Status -->
+          <div class="battery-status">
+            <h3>🔋 Status Baterai</h3>
+            <div class="battery-visual">
+              <div class="battery-body">
+                <div class="battery-level" id="battery-level" style="width: 50%"></div>
+              </div>
+              <div class="battery-cap"></div>
+            </div>
+            <div class="battery-info">
+              <span id="battery-percent">50%</span>
+              <span id="charging-status" class="charging">⚡ Charging</span>
+            </div>
+          </div>
+
+          <!-- LED Status -->
+          <div class="led-status">
+            <h3>💡 Status LED</h3>
+            <div class="led-visual">
+              <div class="led-bulb" id="led-bulb"></div>
+              <div class="led-glow" id="led-glow"></div>
+            </div>
+            <span id="led-text">Aktif - 100 µW</span>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Footer -->
+    <footer class="glass-footer">
+      <div class="footer-content">
+        <div class="credits">
+          <span>🏆 PINUS 3.0 Competition 2025</span>
+          <span class="separator">•</span>
+          <span>Dibuat oleh <strong>Zahy & Ilham</strong></span>
+        </div>
+        <div class="footer-links">
+          <a href="#" id="link-about">Tentang Proyek</a>
+          <a href="#" id="link-docs">Dokumentasi</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Fullscreen Modal -->
+  <div id="fullscreen-modal" class="fullscreen-modal hidden">
+    <div class="fullscreen-header">
+      <h3 id="fullscreen-title">Fullscreen View</h3>
+      <button id="btn-close-fullscreen" class="glass-btn">✕ Close</button>
+    </div>
+    <div id="fullscreen-content" class="fullscreen-content"></div>
+  </div>
+
+  <!-- Scripts -->
+  <script type="module" src="/js/main.js"></script>
+</body>
+
+</html>
